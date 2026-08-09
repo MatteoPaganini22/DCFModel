@@ -8,7 +8,7 @@ class DCFModel:
 
     def __init__(self, revenue, revenue_growth, ebit, ebit_growth, taxes, da, capex, change_in_nwc,
                  debt_value, cost_of_debt, tax_rate, equity_value,
-                 risk_free_rate, beta, market_risk_premium):
+                 risk_free_rate, beta, market_risk_premium, years, tgr):
         self.revenue = revenue
         self.revenue_growth = revenue_growth
         self.ebit = ebit
@@ -26,7 +26,8 @@ class DCFModel:
         self.beta = beta
         self.market_risk_premium = market_risk_premium
 
-        self.years = 4 #revenue and ebit growth compounds over 5 years
+        self.years = years
+        self.tgr = tgr
 
     def forcasted_cf(self):
         #forecasted cf / revenue growth based on parameters
@@ -77,14 +78,42 @@ class DCFModel:
 
         return self.pv_fcf
 
-    def enterprise_value(self):
-        #it will go here
-        pass
+    def terminal_value(self):
+        #calculating the terminal value (the value of the business in the future)
+        #perpetuity growth method
 
-    def implied_share_price(self):
-        #the share price based on the enterprise value (and shares outstanding)
-        #it will go here
-        pass
+        self.tv = self.unlevered_fcf * (1 + self.the_wacc) / (self.the_wacc - self.tgr)
+        print("The terminal value is: " + str(self.tv))
+
+        return self.tv
+
+    def enterprise_value(self):
+        #calculates the present value of the terminal value
+        #calculates the enterprise value based on cash flows and tv
+
+        self.pv_of_tv = self.tv / (1 + self.the_wacc) ** self.years
+        print("The present value of the terminal value: " + str(self.pv_of_tv))
+
+        self.ent_value = self.pv_fcf + self.pv_of_tv #needs to be updated with the sum of all free cash flows
+        print("The enterprise value (not yet complete): " + str(self.ent_value))
+
+        return self.ent_value
+
+    def share_price(self):
+        #calculates the equity value (or the value of the business based on cash flows)
+        #calculates the implied share price
+
+        cash = 66385
+        debt = 47556
+
+        self.eq_value = self.ent_value + cash - debt
+        print("The equity value of the business: " + str(self.eq_value))
+
+        shares_outstanding = 10456
+        self.price = self.eq_value / shares_outstanding
+        print("The implied share price: " + str(self.price))
+
+        return self.price
 
 
 def main():
@@ -106,12 +135,18 @@ def main():
         equity_value=1250000,
         risk_free_rate=0.028,
         beta=1.25,
-        market_risk_premium=0.042
+        market_risk_premium=0.042,
+
+        years = 4, #ebit compounds over 5 years
+        tgr = 0.03 #3% terminal growth rate
     )
 
     dcf.forcasted_cf()
     dcf.wacc()
     dcf.present_value()
+    dcf.terminal_value()
+    dcf.enterprise_value()
+    dcf.share_price()
 
 
 if __name__ == "__main__":

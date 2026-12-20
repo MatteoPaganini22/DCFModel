@@ -1,4 +1,4 @@
-#Discounted cash flow (DCF) model
+#Discounted cash flow (DCF) model (updated Dec 20, 2026)
 #Vibe-coded based on excel model
 #Pulls input values from the "Amazon DCF" in my google sheets
 #The main difference is in how the cash flows are forecasted
